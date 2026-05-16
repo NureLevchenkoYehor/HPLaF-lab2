@@ -84,7 +84,7 @@ export const TrackPlayer: React.FC = () => {
         onEnded={playNextTrack}
       />
 
-      <Stack direction="row" spacing={2} sx={{ width: '100%', mb: 1 }}>
+      <Stack direction="row" spacing={2} sx={{ width: '100%', mb: 1, alignItems: 'center' }}>
         <Typography variant="caption">{formatTime(currentTime)}</Typography>
         <Slider
           size="small"
@@ -98,14 +98,14 @@ export const TrackPlayer: React.FC = () => {
       </Stack>
 
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 200 }}>
+        <Stack sx={{ display: 'flex', minWidth: 200 }}>
           <Typography variant="subtitle2" noWrap sx={{ fontWeight: 'bold', mr: 1 }}>
             {currentTrack.title}
           </Typography>
           <Typography variant="caption" color="text.secondary" noWrap>
             {currentTrack.artist}
           </Typography>
-        </Box>
+        </Stack>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <IconButton onClick={togglePlay} color="primary">
@@ -116,7 +116,7 @@ export const TrackPlayer: React.FC = () => {
           </IconButton>
         </Box>
 
-        <Stack direction="row" spacing={1} sx={{ minWidth: 150 }}>
+        <Stack direction="row" spacing={1} sx={{ minWidth: 150, alignItems: 'center' }}>
           <IconButton onClick={toggleMute} size="small">
             {isMuted || volume === 0 ? <VolumeOffIcon fontSize="small" /> : <VolumeUpIcon fontSize="small" />}
           </IconButton>

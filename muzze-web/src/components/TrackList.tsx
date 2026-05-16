@@ -1,37 +1,32 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
 import {
   Alert, Box, CircularProgress, List, Typography,
   Divider, ListItem, ListItemText, IconButton,
 } from '@mui/material';
-import { TracksService } from '../api/services/tracks.service';
 import type { Track } from '../api/types';
 import { formatDate, formatDuration } from '../lib/utils';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { usePlayer } from '../context/TrackPlayerContext';
 import DownloadIcon from '@mui/icons-material/Download';
 
-export const TracksList: React.FC = () => {
-  const { data: tracksData, isLoading, error } = useQuery({
-    queryKey: ['tracks'],
-    queryFn: async () => {
-      const response = await TracksService.getTracks();
-      return response.items;
-    },
-  });
+interface TracksListProps {
+  title: string;
+  tracks: Track[];
+  isLoading?: boolean;
+  error?: unknown;
+}
 
-  const tracks = tracksData ?? [];
-
+export const TracksList: React.FC<TracksListProps> = ({ title, tracks, isLoading, error }) => {
   return (
     <>
       <Typography component="h1" variant="h4" gutterBottom>
-        Tracks
+        {title}
       </Typography>
 
       {isLoading ? (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 4 }}>
           <CircularProgress size={24} />
-          <Typography>Loading tracks...</Typography>
+          <Typography>Loading...</Typography>
         </Box>
       ) : error ? (
         <Alert severity="error">Could not load tracks. Please try again later.</Alert>
