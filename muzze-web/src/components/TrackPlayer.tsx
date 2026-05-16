@@ -6,6 +6,7 @@ import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import { usePlayer } from '../context/TrackPlayerContext';
+import { TracksService } from '../api/services/tracks.service';
 
 const formatTime = (seconds: number) => {
   const m = Math.floor(seconds / 60);
@@ -24,6 +25,31 @@ export const TrackPlayer: React.FC = () => {
   const [previousVolume, setPreviousVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
 
+  const analyticsTracked = useRef({
+    trackId: '',
+    raw: false,
+    meaningful: false,
+    completion: false,
+  });
+
+  useEffect(() => {
+    if (currentTrack && currentTrack.id !== analyticsTracked.current.trackId) {
+      analyticsTracked.current = {
+        trackId: currentTrack.id,
+        raw: false,
+        meaningful: false,
+        completion: false,
+      };
+    }
+  }, [currentTrack]);
+
+  useEffect(() => {
+    if (isPlaying && currentTrack && !analyticsTracked.current.raw) {
+      TracksService.registerAnalyticsEvent(currentTrack.id, 'raw').catch(console.error);
+      analyticsTracked.current.raw = true;
+    }
+  }, [isPlaying, currentTrack]);
+
   useEffect(() => {
     if (audioRef.current) {
       if (isPlaying) {
@@ -39,7 +65,15 @@ export const TrackPlayer: React.FC = () => {
   }
 
   const handleTimeUpdate = () => {
-    if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
+    if (audioRef.current) {
+      const time = audioRef.current.currentTime;
+      setCurrentTime(time);
+
+      if (time >= 10 && !analyticsTracked.current.meaningful) {
+        TracksService.registerAnalyticsEvent(currentTrack.id, 'meaningful').catch(console.error);
+        analyticsTracked.current.meaningful = true;
+      }
+    }
   };
 
   const handleLoadedMetadata = () => {
@@ -59,6 +93,14 @@ export const TrackPlayer: React.FC = () => {
     setVolume(newVolume);
     if (audioRef.current) audioRef.current.volume = newVolume;
     setIsMuted(newVolume === 0);
+  };
+
+  const handleEnded = () => {
+    if (!analyticsTracked.current.completion) {
+      TracksService.registerAnalyticsEvent(currentTrack.id, 'completion').catch(console.error);
+      analyticsTracked.current.completion = true;
+    }
+    playNextTrack();
   };
 
   const toggleMute = () => {
@@ -81,7 +123,7 @@ export const TrackPlayer: React.FC = () => {
         src={`${SERVER_URL}${currentTrack.file.uri}`}
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
-        onEnded={playNextTrack}
+        onEnded={handleEnded}
       />
 
       <Stack direction="row" spacing={2} sx={{ width: '100%', mb: 1, alignItems: 'center' }}>

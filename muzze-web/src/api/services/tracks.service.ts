@@ -1,5 +1,5 @@
 import { apiClient } from '../client';
-import type { ApiResponse, GetTracksResponse } from '../types';
+import type { AnalyticsEventType, ApiResponse, GetTracksResponse } from '../types';
 
 export interface GetTracksFilters {
   favoritesOnly?: boolean;
@@ -18,6 +18,11 @@ export const TracksService = {
 
   toggleFavorite: async (trackId: string, isFavorite: boolean) => {
     const response = await apiClient.post<ApiResponse<void>>(`/tracks/${trackId}/favorite`, { isFavorite });
+    return response.data;
+  },
+
+  registerAnalyticsEvent: async (trackId: string, event: AnalyticsEventType) => {
+    const response = await apiClient.post<ApiResponse<void>>(`/tracks/${trackId}/analytics`, { event });
     return response.data;
   }
 };

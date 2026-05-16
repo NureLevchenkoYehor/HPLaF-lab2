@@ -14,6 +14,7 @@ model User {
   
   playlists Playlist[]
   favoriteTracks FavoriteTrack[]
+  trackAnalytics UserTrackAnalytics[]
 }
 
 model Genre {
@@ -30,9 +31,29 @@ model Track {
   fileName String
   createdAt DateTime @default(now())
 
+  totalMeaningfulPlays Int @default(0)
+  totalDownloads Int @default(0)
+
   playlists PlaylistTrack[]
   favoritedBy FavoriteTrack[] 
   genres Genre[]
+  analytics UserTrackAnalytics[]
+}
+
+model UserTrackAnalytics {
+  userId String
+  trackId String
+  rawPlays Int @default(0)
+  meaningfulPlays Int @default(0)
+  completions Int @default(0)
+  downloads Int @default(0)
+  
+  lastPlayedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([userId, trackId]) 
 }
 
 model FavoriteTrack {

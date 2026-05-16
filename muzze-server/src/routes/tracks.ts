@@ -1,7 +1,7 @@
 import { type Routing } from "express-zod-api";
 import { z } from "zod";
 import { protectedFactory } from "../endpoints-factory.js";
-import { GenreIdSchema, TrackIdSchema, TrackSchema } from "../schemas.js";
+import { AnalyticsEventSchema, GenreIdSchema, TrackIdSchema, TrackSchema } from "../schemas.js";
 
 const getTracks = protectedFactory.build({
   method: 'get',
@@ -72,9 +72,63 @@ const toggleFavorite = protectedFactory.buildVoid({
   },
 });
 
+const registerAnalytics = protectedFactory.buildVoid({
+  method: 'post',
+  input: z.object({
+    id: TrackIdSchema,
+    event: AnalyticsEventSchema,
+  }),
+  handler: async ({ input: { id, event }, ctx: { db, user } }) => {
+    await db.$transaction(async (tx) => {
+      let userAnalyticsUpdate: any = { lastPlayedAt: new Date() };
+      let trackUpdate: any = {};
+
+      switch (event) {
+        case 'raw':
+          userAnalyticsUpdate.rawPlays = { increment: 1 };
+          break;
+        case 'meaningful':
+          userAnalyticsUpdate.meaningfulPlays = { increment: 1 };
+          trackUpdate.totalMeaningfulPlays = { increment: 1 };
+          break;
+        case 'completion':
+          userAnalyticsUpdate.completions = { increment: 1 };
+          break;
+        case 'download':
+          userAnalyticsUpdate.downloads = { increment: 1 };
+          trackUpdate.totalDownloads = { increment: 1 };
+          break;
+      }
+
+      await tx.userTrackAnalytics.upsert({
+        where: {
+          userId_trackId: { userId: user.id, trackId: id }
+        },
+        update: userAnalyticsUpdate,
+        create: {
+          userId: user.id,
+          trackId: id,
+          rawPlays: event === 'raw' ? 1 : 0,
+          meaningfulPlays: event === 'meaningful' ? 1 : 0,
+          completions: event === 'completion' ? 1 : 0,
+          downloads: event === 'download' ? 1 : 0,
+        }
+      });
+
+      if (Object.keys(trackUpdate).length > 0) {
+        await tx.track.update({
+          where: { id },
+          data: trackUpdate
+        });
+      }
+    });
+  },
+});
+
 const tracksRouting: Routing = {
   'get /': getTracks,
   'post /:id/favorite': toggleFavorite,
+  'post /:id/analytics': registerAnalytics,
 };
 
 export default tracksRouting;

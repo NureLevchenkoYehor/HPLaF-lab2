@@ -198,6 +198,8 @@ export const TrackListItem: React.FC<TrackListItemProps> = ({ track, queue, isLa
 
   const handleDownload = async () => {
     try {
+      await TracksService.registerAnalyticsEvent(track.id, 'download').catch(console.error);
+
       const response = await fetch(`${SERVER_URL}${track.file.uri}`);
       if (!response.ok) throw new Error('Download failed');
 
@@ -268,6 +270,15 @@ export const TrackListItem: React.FC<TrackListItemProps> = ({ track, queue, isLa
                 ` • ${track.genres.map(g => g.name).join(', ')}`
               )}
               {` • ${formatDuration(track.duration)} • ${formatDate(track.createdAt)}`}
+
+              <Typography
+                component="span"
+                variant="caption"
+                sx={{ display: 'block', mt: 0.5, color: 'text.secondary', fontWeight: 500 }}
+              >
+                {track.totalMeaningfulPlays || 0} plays
+                • {track.totalDownloads || 0} downloads
+              </Typography>
             </>
           }
         />

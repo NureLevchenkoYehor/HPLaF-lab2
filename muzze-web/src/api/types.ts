@@ -25,7 +25,9 @@ export interface Track {
   file: MediaFile,
   isFavorite: boolean,
   genres: Genre[],
-  createdAt: string
+  createdAt: string,
+  totalMeaningfulPlays: number,
+  totalDownloads: number
 }
 
 export interface GetTracksResponse {
@@ -57,3 +59,5 @@ export interface ApiResponse<T> {
   status: 'success';
   data: T;
 }
+
+export type AnalyticsEventType = 'raw' | 'meaningful' | 'completion' | 'download';

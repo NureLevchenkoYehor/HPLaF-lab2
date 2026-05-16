@@ -27,6 +27,8 @@ export const GenreSchema = z.object({
   name: GenreNameSchema,
 });
 
+export const TrackTotalPlaysSchema = z.number().int().min(0);
+export const TrackTotalDownloadsSchema = z.number().int().min(0);
 export const TrackIdSchema = z.uuid();
 export const TrackTitleSchema = string().trim().min(3);
 export const TrackArtistSchema = string().trim().min(3);
@@ -49,7 +51,9 @@ export const TrackSchema = z.object({
   file: MediaFileSchema,
   createdAt: CreatedAtSchema,
   isFavorite: boolean(),
-  genres: z.array(GenreSchema)
+  genres: z.array(GenreSchema),
+  totalMeaningfulPlays: TrackTotalPlaysSchema,
+  totalDownloads: TrackTotalDownloadsSchema,
 });
 
 export const PlaylistTrackSchema = z.object({
@@ -73,3 +77,5 @@ export const FavoriteTrackSchema = z.object({
   track: TrackSchema,
   addedAt: CreatedAtSchema
 });
+
+export const AnalyticsEventSchema = z.enum(['raw', 'meaningful', 'completion', 'download']);
