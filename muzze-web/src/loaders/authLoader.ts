@@ -3,7 +3,7 @@ import { isAuthenticated } from '../../auth';
 
 export const protectedLoader = () => {
   if (!isAuthenticated()) {
-    return redirect('/auth/login');
+    return redirect('/login');
   }
   return null;
 };

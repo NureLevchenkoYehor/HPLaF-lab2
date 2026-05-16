@@ -3,7 +3,7 @@ import { isAuthenticated } from '../auth';
 
 export const ProtectedRoute = () => {
   if (!isAuthenticated()) {
-    return <Navigate to="/auth/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   return <Outlet />;

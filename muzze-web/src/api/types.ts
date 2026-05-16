@@ -12,17 +12,30 @@ export interface MediaFile {
   uri: string
 }
 
+export interface Genre {
+  id: string,
+  name: string
+}
+
 export interface Track {
   id: string,
   title: string,
   artist: string,
   duration: number,
   file: MediaFile,
+  isFavorite: boolean,
+  genres: Genre[],
   createdAt: string
 }
 
 export interface GetTracksResponse {
   items: Track[];
+}
+
+export interface FavoriteTrack {
+  userId: string,
+  track: Track,
+  addedAt: string
 }
 
 export interface PlaylistSummary {

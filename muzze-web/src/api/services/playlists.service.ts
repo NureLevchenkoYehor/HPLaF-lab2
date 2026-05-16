@@ -22,4 +22,29 @@ export const PlaylistsService = {
     const response = await apiClient.patch<ApiResponse<void>>(`/playlists/${id}`, { title });
     return response.data.data;
   },
+
+  addTrackToPlaylist: async (playlistId: string, trackId: string) => {
+    const response = await apiClient.post<ApiResponse<void>>(`/playlists/${playlistId}/tracks`, { trackId });
+    return response.data;
+  },
+
+  removeTrackFromPlaylist: async (playlistId: string, trackId: string) => {
+    const response = await apiClient.delete<ApiResponse<void>>(`/playlists/${playlistId}/tracks/${trackId}`);
+    return response.data;
+  },
+
+  getTrackPlaylists: async (trackId: string) => {
+    const response = await apiClient.get<ApiResponse<{ playlistIds: string[] }>>(`/playlists/track/${trackId}`);
+    return response.data.data;
+  },
+
+  syncTrackPlaylists: async (trackId: string, playlistIds: string[]) => {
+    const response = await apiClient.post<ApiResponse<void>>(`/playlists/track/${trackId}`, { playlistIds });
+    return response.data;
+  },
+
+  deletePlaylist: async (id: string) => {
+    const response = await apiClient.delete<ApiResponse<void>>(`/playlists/${id}`);
+    return response.data;
+  },
 };

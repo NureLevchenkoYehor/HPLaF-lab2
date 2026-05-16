@@ -8,14 +8,16 @@ import { TracksPage } from './pages/TracksPage';
 import { protectedLoader } from './loaders/authLoader';
 import { ProtectedRoute } from './ProtectedRoute';
 import { MainLayout } from './layouts/MainLayout'; // Імпорт нового макета
+import { PlaylistPage } from './pages/PlaylistPage';
+import { FavoritesPage } from './pages/FavoritesPage';
 
 const router = createBrowserRouter([
   {
-    path: '/auth/login',
+    path: '/login',
     element: <LoginPage />,
   },
   {
-    path: '/auth/signin',
+    path: '/signin',
     element: <SigninPage />,
   },
   {
@@ -23,11 +25,19 @@ const router = createBrowserRouter([
     loader: protectedLoader,
     children: [
       {
-        element: <MainLayout />, 
+        element: <MainLayout />,
         children: [
           {
             path: '/',
             element: <TracksPage />,
+          },
+          {
+            path: '/favorites',
+            element: <FavoritesPage />,
+          },
+          {
+            path: '/playlist/:playlistId',
+            element: <PlaylistPage />,
           },
         ],
       },

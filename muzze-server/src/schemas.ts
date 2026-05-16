@@ -1,4 +1,4 @@
-import z, { string } from "zod";
+import z, { boolean, string } from "zod";
 
 
 export const LoginSchema = string().trim().min(3).max(20)
@@ -18,6 +18,13 @@ export const UserIdSchema = z.uuid();
 export const UserSchema = z.object({
   id: UserIdSchema,
   login: LoginSchema,
+});
+
+export const GenreIdSchema = z.uuid();
+export const GenreNameSchema = string().trim().min(3);
+export const GenreSchema = z.object({
+  id: GenreIdSchema,
+  name: GenreNameSchema,
 });
 
 export const TrackIdSchema = z.uuid();
@@ -40,7 +47,9 @@ export const TrackSchema = z.object({
   artist: TrackArtistSchema,
   duration: TrackDurationTimeSchema,
   file: MediaFileSchema,
-  createdAt: CreatedAtSchema
+  createdAt: CreatedAtSchema,
+  isFavorite: boolean(),
+  genres: z.array(GenreSchema)
 });
 
 export const PlaylistTrackSchema = z.object({
@@ -57,4 +66,10 @@ export const PlaylistSummarySchema = z.object({
 });
 export const PlaylistDetailsSchema = PlaylistSummarySchema.extend({
   tracks: z.array(PlaylistTrackSchema)
+});
+
+export const FavoriteTrackSchema = z.object({
+  userId: UserIdSchema,
+  track: TrackSchema,
+  addedAt: CreatedAtSchema
 });

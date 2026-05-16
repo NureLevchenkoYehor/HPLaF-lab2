@@ -1,10 +1,11 @@
 import express from "express";
 import cors from "cors";
-import type { Routing } from "express-zod-api";
+import { type Routing, createServer } from "express-zod-api";
 import usersRouting from './routes/users.js';
 import playlistsRouting from './routes/playlists.js'
 import authRouting from './routes/auth.js'
 import tracksRouting from './routes/tracks.js'
+import genresRouting from "./routes/genres.js";
 
 const routing: Routing = {
   api: {
@@ -12,7 +13,8 @@ const routing: Routing = {
       auth: authRouting,
       users: usersRouting,
       playlists: playlistsRouting,
-      tracks: tracksRouting
+      tracks: tracksRouting,
+      genres: genresRouting
     },
   }
 };
@@ -37,6 +39,6 @@ const config = createConfig({
   },
 });
 
-import { createServer } from "express-zod-api";
+
 
 createServer(config, routing);
