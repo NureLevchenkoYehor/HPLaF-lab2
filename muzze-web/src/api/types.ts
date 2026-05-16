@@ -24,3 +24,23 @@ export interface Track {
 export interface GetTracksResponse {
   items: Track[];
 }
+
+export interface PlaylistSummary {
+  id: string,
+  title: string,
+  userId: string
+}
+
+export interface PlaylistTrack {
+  order: number,
+  track: Track
+}
+
+export interface PlaylistDetails extends PlaylistSummary {
+  tracks: PlaylistTrack[]
+}
+
+export interface ApiResponse<T> {
+  status: 'success';
+  data: T;
+}
